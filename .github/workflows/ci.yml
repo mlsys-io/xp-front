@@ -6,9 +6,12 @@ on:
   pull_request:
     branches: [main, dev]
 
+# Repository variable SBX_CI = `on`: pushes run on our own one-job sandboxes (label `sbx-xp-front`) instead. This repository is
+# public, so pull requests always stay on GitHub's machines: they can carry anyone's code, and a sandbox refuses them.
+# Unset = as before. Dispatcher: deploy_infra k8s-lift/sbx-jobs.
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ${{ (vars.SBX_CI == 'on' && github.event_name == 'push') && 'sbx-xp-front' || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
